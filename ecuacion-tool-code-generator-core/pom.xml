@@ -75,6 +75,11 @@
 			<groupId>jp.ecuacion.splib</groupId>
 			<artifactId>ecuacion-splib-core</artifactId>
 		</dependency>
+		<!-- validation: ecuacion-splib-core has the dependencies of the validation as optional ones -->
+		<dependency>
+			<groupId>jp.ecuacion.splib</groupId>
+			<artifactId>ecuacion-validation-spring-boot-starter</artifactId>
+		</dependency>
 
 		<!-- ecuacion-lib -->
 		<dependency>
