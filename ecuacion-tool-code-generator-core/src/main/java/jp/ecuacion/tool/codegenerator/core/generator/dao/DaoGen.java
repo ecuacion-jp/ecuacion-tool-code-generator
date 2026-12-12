@@ -86,11 +86,7 @@ public class DaoGen extends AbstractTableGen {
         + " extends AppCommonBaseRepository<" + tableNameCp
         + ", Long>, JpaSpecificationExecutor<" + tableNameCp + "> {" + RT2);
 
-    sb.append(T1 + "/** Is defined with jpql because hibernate filter "
-        + "does not take effect to spring data jpa standard 'findById'. */" + RT);
-    sb.append(
-        T1 + "@Query(value = \"from " + tableNameCp + " where " + idFieldName + " = :id\")" + RT);
-    sb.append(T1 + "Optional<" + tableNameCp + "> findById(Long id);" + RT2);
+    // findById is not generated: SplibRepository defines it restricted by Hibernate filters.
 
     // findBy<NaturalKey>
     if (tableInfo.hasUniqueConstraint()) {
