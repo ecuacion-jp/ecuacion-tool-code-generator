@@ -30,13 +30,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import jp.ecuacion.lib.core.util.StringUtil;
+import jp.ecuacion.lib.validation.constraints.AssertTrueWithMethodName;
 import jp.ecuacion.lib.validation.constraints.Condition;
 import jp.ecuacion.lib.validation.constraints.EmptyWhen;
 import jp.ecuacion.lib.validation.constraints.EnumElement;
 import jp.ecuacion.lib.validation.constraints.IntegerString;
 import jp.ecuacion.lib.validation.constraints.NotEmptyWhen;
 import jp.ecuacion.lib.validation.constraints.PatternWithDescription;
-import jp.ecuacion.lib.validation.constraints.ReturnTrue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import jp.ecuacion.tool.codegenerator.core.constant.Constants;
 import jp.ecuacion.tool.codegenerator.core.enums.DataTypeKataEnum;
@@ -89,19 +89,19 @@ import org.jspecify.annotations.Nullable;
 // the regex.
 @EmptyWhen(propertyPath = "stringRegExDescLangDefault", conditionPropertyPath = "stringRegEx",
     conditionValueState = ConditionValueState.EMPTY)
-@ReturnTrue(methodName = "isStringRegExDescLangSupport01Valid",
-    propertyPath = "stringRegExDescLangSupport01", message = DataTypeInfo.RETURN_TRUE_MSG,
+@AssertTrueWithMethodName(methodName = "isStringRegExDescLangSupport01Valid",
+    propertyPath = "stringRegExDescLangSupport01", message = DataTypeInfo.ASSERT_TRUE_MSG,
     groups = CrossSheetConsistencyCheckGroup.class)
-@ReturnTrue(methodName = "isStringRegExDescLangSupport02Valid",
-    propertyPath = "stringRegExDescLangSupport02", message = DataTypeInfo.RETURN_TRUE_MSG,
+@AssertTrueWithMethodName(methodName = "isStringRegExDescLangSupport02Valid",
+    propertyPath = "stringRegExDescLangSupport02", message = DataTypeInfo.ASSERT_TRUE_MSG,
     groups = CrossSheetConsistencyCheckGroup.class)
-@ReturnTrue(methodName = "isStringRegExDescLangSupport03Valid",
-    propertyPath = "stringRegExDescLangSupport03", message = DataTypeInfo.RETURN_TRUE_MSG,
+@AssertTrueWithMethodName(methodName = "isStringRegExDescLangSupport03Valid",
+    propertyPath = "stringRegExDescLangSupport03", message = DataTypeInfo.ASSERT_TRUE_MSG,
     groups = CrossSheetConsistencyCheckGroup.class)
 @SuppressWarnings("NullAway.Init")
 public class DataTypeInfo extends StringExcelTableBean implements LangsHolder {
 
-  protected static final String RETURN_TRUE_MSG =
+  protected static final String ASSERT_TRUE_MSG =
       "{jp.ecuacion.tool.codegenerator.core.dto.DataTypeInfo.stringRegExDescLangSupport.message}";
 
   public static final String SHEET_NAME_JA = "dataType定義";
@@ -168,7 +168,7 @@ public class DataTypeInfo extends StringExcelTableBean implements LangsHolder {
   private List<ValidatorGen> validatorForBothList = new ArrayList<>();
   private List<ValidatorGen> validatorForRecordList = new ArrayList<>();
 
-  /** Held for {@code @ReturnTrue}'s lang-description checks below; not re-validated
+  /** Held for {@code @AssertTrueWithMethodName}'s lang-description checks below; not re-validated
    * (not {@code @Valid}). */
   @SuppressWarnings("unused")
   private SystemCommonRootInfo sysCmnRootInfo;
@@ -285,8 +285,8 @@ public class DataTypeInfo extends StringExcelTableBean implements LangsHolder {
 
   /**
    * Sets the system-common root info, needed as the source of the support-language settings
-   * referenced by the {@code @ReturnTrue} lang-description checks above (validated under
-   * {@link CrossSheetConsistencyCheckGroup}).
+   * referenced by the {@code @AssertTrueWithMethodName} lang-description checks above
+   * (validated under {@link CrossSheetConsistencyCheckGroup}).
    *
    * <p>Called from {@code CheckAndComplementDataBlf} once all sheets have been read; this info
    * is intentionally unavailable while this sheet's own data is being parsed.</p>
@@ -314,7 +314,7 @@ public class DataTypeInfo extends StringExcelTableBean implements LangsHolder {
    *     language.</p>
    *
    * <p>This can't be expressed with a single {@code @NotEmptyWhen} because it depends on two
-   *     independent conditions at once, so {@code @ReturnTrue} is used instead.</p>
+   *     independent conditions at once, so {@code @AssertTrueWithMethodName} is used instead.</p>
    */
   public boolean isStringRegExDescLangSupport01Valid() {
     return isLangDescriptionValid(stringRegExDescLangSupport01, sysCmnRootInfo.getSupportLang1());
