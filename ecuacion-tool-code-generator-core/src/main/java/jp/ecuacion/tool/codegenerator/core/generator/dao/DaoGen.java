@@ -97,7 +97,15 @@ public class DaoGen extends AbstractTableGen {
     }
 
     // findBy<IdOfRelation>
+    long naturalKeyColumnCount =
+        tableInfo.columnList.stream().filter(ci -> ci.isUniqueConstraint()).count();
     for (DbOrClassColumnInfo ci : tableInfo.getRelationColumnList()) {
+      // When the natural key consists only of this relation, findBy<NaturalKey> above has the same
+      // name and argument, and is also used for the existence check.
+      if (naturalKeyColumnCount == 1 && ci.isUniqueConstraint()) {
+        continue;
+      }
+
       String rtnType = ci.getRelationKind() == RelationKindEnum.ONE_TO_ONE ? "Optional" : "List";
       sb.append(
           T1 + "/** Is generated for existence check when a parent record is deleted. */" + RT);
