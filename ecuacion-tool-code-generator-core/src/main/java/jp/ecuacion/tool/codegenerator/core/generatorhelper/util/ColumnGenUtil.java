@@ -51,7 +51,8 @@ public class ColumnGenUtil {
 
   public static final List<DataTypeKataEnum> ofEntityTypeMethodAvailableDataTypeList =
       ListUtils.union(ListUtils.union(numberDataTypeList, dateTimeDataTypeList),
-          Arrays.asList(new DataTypeKataEnum[] {DataTypeKataEnum.ENUM}));
+          Arrays.asList(
+              new DataTypeKataEnum[] {DataTypeKataEnum.ENUM, DataTypeKataEnum.BIG_DECIMAL}));
 
   private CodeGenContext getInfo() {
     return MainController.tlInfo.get();

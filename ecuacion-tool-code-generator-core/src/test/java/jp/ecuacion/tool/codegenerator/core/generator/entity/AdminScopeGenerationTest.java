@@ -17,7 +17,6 @@ package jp.ecuacion.tool.codegenerator.core.generator.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -28,15 +27,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import jp.ecuacion.tool.codegenerator.core.controller.MainController;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Generates the source from the actual Excel template filled in with a small definition.
@@ -45,24 +41,9 @@ import org.junit.jupiter.api.io.TempDir;
  *     </p>
  */
 @DisplayName("Generation of admin scope filters from the Excel template")
-class AdminScopeGenerationTest {
+class AdminScopeGenerationTest extends AbstractGenerationTest {
 
-  private static final Path TEMPLATE =
-      Path.of("../excel-format/db-column-definitions_fmt-v5.0.0-ja_my-app.xlsx");
-
-  private static final String HEADER_TABLE = "テーブル名";
-  private static final String HEADER_COLUMN = "カラム名";
-  private static final String HEADER_DATA_TYPE = "dataType";
-  private static final String HEADER_SURROGATE_KEY = "Surrogate key ";
-  private static final String HEADER_AUTO_NUMBER = "自動採番";
   private static final String HEADER_ADMIN_SCOPE_IDENTIFIER = "範囲識別項目";
-  private static final String HEADER_DISPLAY_NAME = "カラム表示名（デフォルト言語）";
-  private static final String DT_ID = "DT_SERIAL";
-  private static final String MARK = "○";
-
-  @TempDir
-  @SuppressWarnings("null")
-  Path dir;
 
   @Test
   @DisplayName("generates a filter for each kind of table")
@@ -155,71 +136,5 @@ class AdminScopeGenerationTest {
     return Map.of(HEADER_TABLE, table, HEADER_COLUMN, "ID", HEADER_DATA_TYPE, DT_ID,
         HEADER_DISPLAY_NAME, "ID", HEADER_SURROGATE_KEY, MARK, HEADER_AUTO_NUMBER, MARK,
         HEADER_ADMIN_SCOPE_IDENTIFIER, adminScopeIdentifier);
-  }
-
-  private void fillRows(Sheet sheet, List<Map<String, String>> rows) {
-    int rowIndex = 5;
-    for (Map<String, String> row : rows) {
-      for (Map.Entry<String, String> entry : row.entrySet()) {
-        set(sheet, rowIndex, header(sheet, entry.getKey()), entry.getValue());
-      }
-      rowIndex++;
-    }
-  }
-
-  /** Replaces the dynamic array formula, as POI doesn't recalculate it. */
-  private void fillTableList(Sheet sheet, List<String> tables) {
-    for (int i = 5; i <= sheet.getLastRowNum(); i++) {
-      Row row = sheet.getRow(i);
-      Cell cell = row == null ? null : row.getCell(0);
-      if (cell != null) {
-        if (cell.isPartOfArrayFormulaGroup()) {
-          sheet.removeArrayFormula(cell);
-        }
-        cell.setBlank();
-      }
-    }
-    for (int i = 0; i < tables.size(); i++) {
-      set(sheet, 5 + i, 0, tables.get(i));
-      set(sheet, 5 + i, header(sheet, "テーブル表示名（デフォルト言語）"), tables.get(i));
-    }
-  }
-
-  private int header(Sheet sheet, String label) {
-    for (Cell cell : sheet.getRow(4)) {
-      if (cell.getCellType() == CellType.STRING && cell.getStringCellValue().equals(label)) {
-        return cell.getColumnIndex();
-      }
-    }
-    throw new IllegalArgumentException("Header not found: " + label);
-  }
-
-  private void setting(Sheet sheet, String category, String item, String value) {
-    for (Row row : sheet) {
-      if (category.equals(string(row.getCell(1))) && item.equals(string(row.getCell(3)))) {
-        set(sheet, row.getRowNum(), 6, value);
-        return;
-      }
-    }
-    throw new IllegalArgumentException("Setting not found: " + category + "." + item);
-  }
-
-  private String string(Cell cell) {
-    return cell != null && cell.getCellType() == CellType.STRING ? cell.getStringCellValue() : "";
-  }
-
-  private void set(Sheet sheet, int rowIndex, int columnIndex, String value) {
-    Row row = sheet.getRow(rowIndex) == null ? sheet.createRow(rowIndex) : sheet.getRow(rowIndex);
-    row.getCell(columnIndex, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK).setCellValue(value);
-  }
-
-  private String entity(String name) throws IOException {
-    return generated("entity/" + name + ".java");
-  }
-
-  private String generated(String relativePath) throws IOException {
-    return Files.readString(
-        dir.resolve("out/app/src/main/java/jp/example/app/base/" + relativePath),
-        StandardCharsets.UTF_8);
   }
 }

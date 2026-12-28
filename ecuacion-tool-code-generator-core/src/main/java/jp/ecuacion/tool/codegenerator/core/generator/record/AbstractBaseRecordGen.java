@@ -420,6 +420,9 @@ public abstract class AbstractBaseRecordGen extends AbstractTableGen {
               + " = e.get" + fiNameCp + "() == null ? \"\" : e.get" + fiNameCp + "()" + forTimeZone
               + ".format(DateTimeFormatter.ofPattern(dateTimeFormatParams.get" + kata
               + "Format()));" + RT);
+          // toPlainString() is used since toString() can return the exponential notation.
+          case BIG_DECIMAL -> sb.append(T2 + "this." + fiName + " = (" + get
+              + " == null) ? \"\" : " + get + ".toPlainString();" + RT);
           default -> sb.append(T2 + "this." + fiName + " = " + get + ".toString();" + RT);
         }
       }
@@ -533,6 +536,9 @@ public abstract class AbstractBaseRecordGen extends AbstractTableGen {
                 + code.capitalCamel(dtInfo.getKata().toString()) + "Format()));" + RT);
             case ENUM -> sb
                 .append("EnumUtil.getEnumFromCode(" + javaKata + ".class, " + fiName + ");" + RT);
+            // BigDecimal has no valueOf(String).
+            case BIG_DECIMAL -> sb.append(
+                "new " + javaKata + "(" + fiName + ".replaceAll(\",\", \"\"));" + RT);
             default -> sb
                 .append(javaKata + ".valueOf(" + fiName + ".replaceAll(\",\", \"\"));" + RT);
           }
