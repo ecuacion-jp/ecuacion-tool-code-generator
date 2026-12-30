@@ -44,7 +44,12 @@ public class PropertiesFileGen extends AbstractGen {
     super(DataKindEnum.OTHER);
   }
 
-  /** Writes the given properties map to the file, optionally suffixed by language. */
+  /**
+   * Writes the given properties map to the file, optionally suffixed by language.
+   *
+   * <p>Values are treated as plain text: a backslash is escaped so that
+   *     {@link Properties} restores it when the file is loaded.</p>
+   */
   public void writeMapToPropFile(Map<String, String> propMap, String filenamePrefix,
       @Nullable String lang) throws IOException, InterruptedException {
 
@@ -52,7 +57,7 @@ public class PropertiesFileGen extends AbstractGen {
     String path = getResourcesPath();
     // Push data into StringBuilder
     StringBuilder sb = new StringBuilder();
-    propMap.keySet().forEach(key -> sb.append(key + "=" + propMap.get(key) + "\n"));
+    propMap.forEach((key, value) -> sb.append(key + "=" + escapeBackslash(value) + "\n"));
     // The file being created. Append if it already exists.
     File propFile = new File(path + "/" + propFileName);
     // Container to hold the contents of the existing file, if any
@@ -72,6 +77,10 @@ public class PropertiesFileGen extends AbstractGen {
 
     // Save temporarily under a different file name
     outputPropFile(origFileSb.toString() + sb.toString(), path, propFileName);
+  }
+
+  private static @Nullable String escapeBackslash(@Nullable String value) {
+    return value == null ? null : value.replace("\\", "\\\\");
   }
 
   static String getFileName(String filenamePrefix, @Nullable String lang) {
